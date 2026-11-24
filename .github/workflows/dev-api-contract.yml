@@ -1,0 +1,31 @@
+name: Dev API contract
+
+on:
+  pull_request:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Verify the pinned server specification
+        shell: bash
+        run: |
+          ref="$(cat contracts/server-revision.txt)"
+          [[ "$ref" =~ ^[0-9a-f]{40}$ ]]
+          curl --fail --silent --show-error --max-time 30 --retry 2 \
+            "https://raw.githubusercontent.com/team-wavers/DONGLE-SERVER/$ref/contracts/openapi.json" \
+            --output "$RUNNER_TEMP/dongle-openapi.json"
+          diff -u "$RUNNER_TEMP/dongle-openapi.json" contracts/openapi.json
+      - run: pnpm verify:api-contract

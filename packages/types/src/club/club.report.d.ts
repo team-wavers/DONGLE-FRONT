@@ -1,5 +1,6 @@
 // 동아리 보고서 타입 정의
-import { Response } from "../response";
+import type { paths } from "../generated/openapi";
+import type { ErrorResponse, Response } from "../response";
 
 // 동아리 보고서 기본 정보
 export interface ClubReport {
@@ -31,3 +32,7 @@ export type ClubReportCreateResponse = Response<ClubReport>;
 export type ClubReportDeleteResponse = Response<null>;
 export type ClubReportImageResponse = Response<string>;
 export type ClubReportUpdateResponse = Response<ClubReport>;
+
+export type RecentClubReportListResponse =
+  | paths["/v1/clubs/reports/recent"]["get"]["responses"][200]["content"]["application/json"]
+  | ErrorResponse;
