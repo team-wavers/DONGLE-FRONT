@@ -447,6 +447,8 @@ Authorization: Bearer {accessToken}
 
 ### GET /v1/clubs/reports/recent
 
+성공 응답의 기계 판독 계약은 [OpenAPI 명세](contracts/openapi.json)에 있습니다. 서버의 `contracts/openapi.json`을 변경한 뒤, 프런트에서는 해당 서버 전체 커밋 SHA를 `contracts/server-revision.txt`에 기록하고 같은 커밋의 명세를 복사한 다음 `pnpm api:generate`를 실행합니다. 명세, SHA, 생성 타입을 함께 커밋합니다.
+
 홈에서 여러 동아리의 최근 활동을 보여주는 공개 카드 목록입니다.
 
 **인증**: 불필요

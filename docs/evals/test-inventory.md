@@ -10,6 +10,8 @@
 
 ## 기본 테스트
 
+- 최근 활동 OpenAPI 계약은 `pnpm verify:api-contract`가 타입 생성 결과를 검사하고, `dev` PR CI가 고정된 서버 커밋의 명세와 로컬 스냅샷을 비교한다.
+
 | 영역 | 파일 | 검증 방식 | 비고 |
 | --- | --- | --- | --- |
 | admin club management | [filterable-club-list.test.ts](../../apps/DONGLE-ADMIN/src/feature/club/components/filterable-club-list/filterable-club-list.test.ts) | code-graded | 검색 필터 로직 |
