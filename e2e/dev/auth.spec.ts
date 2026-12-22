@@ -117,7 +117,8 @@ test("dev 배포의 로그인·서버 인가·사용자 응답을 검증한다",
             expect(users.some((user) => user.login_id === target.clubUsername)).toBe(true);
             users.forEach(assertPublicUser);
             await page.goto("/admin/user");
-            await expect(page.getByText(target.clubUsername, { exact: true })).toBeVisible();
+            const clubAccountText = new RegExp(`^(?:로그인 ID:\\s*)?${target.clubUsername}$`);
+            await expect(page.getByText(clubAccountText)).toBeVisible();
             await page.close();
         });
         await test.step("회장 로그인과 본인 동아리·사용자 정보 조회", async () => {
