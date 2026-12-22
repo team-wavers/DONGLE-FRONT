@@ -93,13 +93,14 @@ PM2는 운영에서 직접 릴리스 디렉터리를 보지 않고 `current.clie
 - `REVALIDATE_SECRET`
 - `PROD_CLIENT_BASE_URL`
 
-`CLIENT_NEXT_PUBLIC_POSTHOG_TOKEN`은 필수 검사 대상은 아니지만 client 빌드에 실제 전달된다. 비어 있으면 PostHog가 조용히 꺼진 채로 배포가 성공한다.
+`CLIENT_NEXT_PUBLIC_POSTHOG_TOKEN`과 `ADMIN_NEXT_PUBLIC_POSTHOG_TOKEN`은 선택 시크릿이며 앱 빌드에 `NEXT_PUBLIC_POSTHOG_TOKEN`으로 전달된다. 관리자용 토큰이 비어 있으면 기존 사용자용 토큰을 사용한다. 사용할 토큰이 없으면 해당 앱의 PostHog 초기화와 수집을 건너뛰고 배포는 성공한다.
 
 ## 선택 시크릿
 
 - `PROD_CLIENT_HEALTHCHECK_URL`
 - `PROD_ADMIN_HEALTHCHECK_URL`
 - `CLIENT_NEXT_PUBLIC_POSTHOG_TOKEN`
+- `ADMIN_NEXT_PUBLIC_POSTHOG_TOKEN`
 - Sentry sourcemap 업로드용 org/project/token 값 — client/admin 각각 org/project/token 세 개를 세트로 비우거나 세트로 채워야 한다. 하나라도 있는데 다른 하나가 비면 배포가 실패한다(부분 설정 방지). 세트가 전부 비어 있으면 sourcemap 업로드를 건너뛰고 경고 로그만 남긴다.
 
 ## 호스트 키 고정
@@ -160,6 +161,10 @@ Sentry sourcemap 업로드용 secret (client/admin 각각 org/project/token 세�
   - admin 외부 healthcheck URL. 예: `https://admin.dongle.wavers.kr/api/health`
 - `CLIENT_NEXT_PUBLIC_POSTHOG_TOKEN`
   - client 브라우저 번들에 노출되는 PostHog public token. 비어 있으면 PostHog만 조용히 꺼진 채 배포된다
+- `ADMIN_NEXT_PUBLIC_POSTHOG_TOKEN`
+  - 별도 관리자 PostHog 프로젝트를 사용하는 경우 설정하는 public token. 미설정 시 `CLIENT_NEXT_PUBLIC_POSTHOG_TOKEN`을 사용하고 PostHog의 `$host` 속성으로 사용자·관리자 트래픽을 필터링할 수 있다.
+
+PostHog 수집은 `NEXT_PUBLIC_POSTHOG_ENABLED=1`로 활성화된 빌드에서만 실행한다. GitHub Actions 운영 배포 workflow가 두 앱의 빌드에 이 값을 설정한다. Vercel dev 및 로컬 빌드는 토큰이 있어도 기본적으로 수집하지 않는다. 수동 운영 빌드에서 수집하려면 동일한 활성화 값을 명시한다.
 
 ### PM2 런타임 env
 

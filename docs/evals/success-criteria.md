@@ -72,16 +72,27 @@
 관련 테스트:
 - [club-page-metadata.test.ts](../../apps/DONGLE-CLIENT/src/lib/club-page-metadata.test.ts)
 
-## Client Analytics
+## Client / Admin Analytics
 
 ### PostHog 이벤트 계약
 
 - 공개 클라이언트 분석 이벤트는 허용된 이벤트 이름과 속성만 전송해야 한다.
 - 브라우저가 아닌 환경에서는 분석 이벤트 전송이 no-op이어야 한다.
 - 이벤트 속성에는 검색어 원문, 전화번호, 사용자 계정 정보 같은 민감 필드를 포함하지 않아야 한다.
+- 토큰이 없는 경우, 운영 수집이 활성화되지 않은 빌드(`NEXT_PUBLIC_POSTHOG_ENABLED`가 `1`이 아님) 또는 브라우저가 아닌 환경에서는 PostHog를 초기화하거나 이벤트를 수집하지 않는다. 개발 트래픽은 운영 분석에 포함되지 않는다.
+- 두 앱 모두 SDK 로드 또는 초기화 실패 시 1초, 2초, 4초 후 최대 세 번 재시도한다. 동시 호출은 같은 Promise를 공유하며 성공 후 재초기화하지 않는다. 재시도 한도를 넘겨도 다음 호출에서 다시 초기화할 수 있어야 한다.
+- 분석 실패가 사용자 이벤트 처리 또는 Sentry 라우터 전환 처리에 전파되지 않아야 한다.
+- SDK가 초기화 도중 브라우저 History API를 가로채지 않도록 자동 페이지뷰를 끄고, 초기화에 성공한 인스턴스로 실제 경로의 페이지뷰를 한 번씩 수집한다. 대기 중 이동한 이전 페이지를 현재 페이지뷰로 중복 또는 오기록하지 않으며, 이전 경로로 복귀하면 새 방문을 기록한다. 최초 페이지뷰는 화면 표시 이후 즉시 전송한다.
+- ADMIN은 초기 방문과 SPA 경로 이동의 페이지뷰를 수집하고 autocapture, 세션 녹화, 오류 수집 및 기능 플래그를 비활성화한다. 분석 이벤트에 등록 키, URL 검색어·해시, 사용자 계정 정보와 인증 헤더를 포함하지 않는다.
+- 두 앱이 동일한 PostHog 프로젝트 토큰을 사용하는 경우에도 ADMIN의 익명 방문자 저장소는 사용자 앱과 독립적이어야 하며 `$host` 속성으로 관리자 트래픽을 필터링할 수 있어야 한다.
+- ADMIN `/ingest` 프록시 요청에는 인증 Cookie, Authorization, 민감 경로가 포함될 수 있는 Referer 헤더를 전달하지 않으며 다른 경로의 인증 정책은 유지한다.
 
 관련 테스트:
 - [analytics.test.ts](../../apps/DONGLE-CLIENT/src/lib/analytics.test.ts)
+- [analytics.test.ts](../../apps/DONGLE-ADMIN/src/lib/analytics.test.ts)
+- [middleware.test.ts](../../apps/DONGLE-ADMIN/src/middleware.test.ts)
+- [retryable-initializer.test.ts](../../packages/utils/src/retryable-initializer.test.ts)
+- [pageview-tracker.test.ts](../../packages/utils/src/pageview-tracker.test.ts)
 
 ## Club Form
 

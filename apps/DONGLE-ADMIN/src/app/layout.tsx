@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { Toaster } from "@dongle/ui/toaster";
 import Footer from "@/shared/layout/footer/footer";
 import { GlobalErrorHandler } from "@/shared/providers/global-error-handler";
+import AnalyticsPageview from "@/shared/providers/analytics-pageview";
 import { MswProvider } from "@dongle/api/mocks/msw-provider";
 
 const pretendard = localFont({
@@ -34,6 +35,7 @@ export default function RootLayout({
         <html lang="ko" className={pretendard.variable}>
             <body className="antialiased">
                 <MswProvider>
+                    <AnalyticsPageview />
                     <GlobalErrorHandler />
                     <div className="flex flex-col min-h-screen h-full w-full justify-between items-center">
                         <div className="flex justify-center items-center w-full h-full flex-1 mb-32">{children}</div>

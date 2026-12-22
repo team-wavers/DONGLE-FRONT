@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import Image from "next/image";
 import Link from "next/link";
 import HeaderScheduleLink from "@/components/navigation/header-schedule-link";
+import AnalyticsPageview from "@/components/analytics-pageview";
 import SiteJsonLd from "@/components/seo/site-json-ld";
 import { DEFAULT_OG_IMAGE_PATH, SITE_DESCRIPTION, SITE_HOME_TITLE, SITE_TITLE, SITE_URL } from "@/lib/site";
 import { AppHeader } from "@dongle/ui/headers/app-header";
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </head>
             <body className="min-h-screen bg-white text-zinc-900">
                 <MswProvider>
+                    <AnalyticsPageview />
                     <div className="min-h-screen flex flex-col pb-64">
                         <AppHeader
                             contentClassName="mx-auto max-w-[1024px]"
