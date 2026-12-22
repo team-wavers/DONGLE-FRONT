@@ -41,7 +41,7 @@
 
 - `pnpm test:e2e:dev`는 별도 Playwright 설정으로 배포된 dev ADMIN과 API를 사용한다. 로컬 서버와 MSW 스모크 설정은 기존 명령에서 사용한다.
 - 프런트 저장소 수준 변수 `E2E_ADMIN_URL`을 `https://admin.dev.dongle.wavers.kr`, `E2E_API_URL`을 `https://api.dev.dongle.wavers.kr/v1`로 설정한다. `E2E_VERCEL_PROJECT_ID`는 ADMIN 프로젝트 ID로 설정한다. 프로젝트 필터는 job 실행 전에 평가되므로 Environment 변수에만 두면 안 된다.
-- development Environment 또는 저장소 시크릿 `E2E_ADMIN_PASSWORD`와 `E2E_CLUB_PASSWORD`를 서버 시드와 같은 비밀번호로 등록한다. 계정 아이디는 `dongle_e2e_admin`, `dongle_e2e_president`다.
+- 조직 `team-wavers`의 Actions Secrets `E2E_ADMIN_PASSWORD`와 `E2E_CLUB_PASSWORD`를 FRONT·SERVER 저장소에만 공유한다. 서버는 같은 값을 dev 시드에 주입하고 프런트는 E2E 실행 단계에서 읽는다. 동일 이름의 저장소·Environment Secrets는 조직 값보다 우선하므로 제거한다. 계정 아이디는 `dongle_e2e_admin`, `dongle_e2e_president`다.
 - Vercel 배포 보호가 켜져 있으면 `VERCEL_AUTOMATION_BYPASS_SECRET`을 등록한다. 브라우저는 ADMIN origin에만 해당 헤더를 전달한다.
 - ADMIN의 Vercel dev 환경에 `API_URL`, dev API 액세스 서명 키와 동일한 `JWT_SECRET`, `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`를 설정한다. 기존 ADMIN 헬스체크는 API와 Server Actions 설정을 확인한다.
 - 워크플로 정의는 GitHub 기본 브랜치에도 등록돼야 한다. dev PR만 반영한 상태에서는 repository_dispatch 자동 실행이 활성화되지 않는다. 프런트 워크플로를 기본 브랜치까지 반영한 뒤 수동으로 dev ref에서 실행한다.
