@@ -67,8 +67,9 @@
 
 ## 잔존 E2E
 
-- `e2e/dev/auth.spec.ts`는 배포된 dev ADMIN의 관리자·회장 로그인, HTTPS httpOnly 세션 쿠키, 사용자 목록·본인 조회, 타 동아리 관리 접근 거부, API 응답의 인증 비밀 제외를 검증한다.
+- `e2e/dev/auth.spec.ts`는 배포된 dev ADMIN의 관리자·회장 로그인, HTTPS httpOnly 세션 쿠키, 사용자 목록·본인 조회, 타 동아리 관리 접근 거부, API 응답의 인증 비밀 제외, 전용 동아리 위치 수정·화면 반영·원복, 텍스트 보고서 작성·조회·삭제 및 잔여 테스트 데이터 정리를 검증한다.
 - [dev-environment.test.ts](../../e2e/fixtures/dev-environment.test.ts)는 dev 접속 설정과 운영 호스트·잘못된 URL·누락 자격 증명의 거부를 검증한다.
+- [dev-write-fixtures.test.ts](../../e2e/fixtures/dev-write-fixtures.test.ts)는 쓰기 대상 동아리·회장 식별, 위치 기준값·테스트 값 판별, UUID 제목과 본문이 일치하고 이미지가 없는 보고서 식별을 검증한다.
 
 | 프로젝트 | 파일 | 현재 목적 | 상태 |
 | --- | --- | --- | --- |

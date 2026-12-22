@@ -55,7 +55,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - name: Run deployed dev authentication E2E
+      - name: Run deployed dev E2E
         env:
           E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
           E2E_CLUB_PASSWORD: ${{ secrets.E2E_CLUB_PASSWORD }}

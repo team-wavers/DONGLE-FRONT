@@ -11,7 +11,7 @@ export default defineConfig({
     forbidOnly: Boolean(process.env.CI),
     timeout: 120_000,
     expect: { timeout: 15_000 },
-    reporter: [["list"], ["junit", { outputFile: "test-results/dev-e2e.xml" }]],
+    reporter: [["list", { printSteps: true }], ["junit", { outputFile: "test-results/dev-e2e.xml" }]],
     use: {
         ...devices["Desktop Chrome"],
         baseURL: target.adminUrl,
