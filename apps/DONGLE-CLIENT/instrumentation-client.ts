@@ -1,5 +1,4 @@
 import * as Sentry from "@sentry/nextjs";
-import { initPostHog } from "@/lib/analytics";
 import { isLocalBrowserRuntime, isSentryDisabledByEnv } from "./sentry.shared";
 
 const sentryDsn =
@@ -45,11 +44,5 @@ if (isSentryEnabled) {
       });
   });
 }
-
-runOnIdle(() => {
-  void initPostHog().catch((error) => {
-    console.error("PostHog 초기화 실패", error);
-  });
-});
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

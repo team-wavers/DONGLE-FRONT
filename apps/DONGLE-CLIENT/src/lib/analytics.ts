@@ -1,3 +1,6 @@
+import { createRetryableInitializer } from "@dongle/utils/retryable-initializer";
+import { createPageviewTracker } from "@dongle/utils/pageview-tracker";
+
 export type DongleAnalyticsEventName =
     | "banner_click"
     | "club_card_click"
@@ -78,6 +81,8 @@ export function getPostHogInitOptions() {
         api_host: "/ingest",
         ui_host: "https://us.posthog.com",
         autocapture: false,
+        capture_pageview: false,
+        capture_pageleave: false,
         defaults: "2026-01-30" as const,
         capture_exceptions: false,
         disable_session_recording: true,
@@ -104,40 +109,35 @@ export function sanitizeDongleAnalyticsProperties(
     }, {});
 }
 
-let posthogModulePromise: Promise<typeof import("posthog-js")> | null = null;
+let startPostHog: (() => Promise<typeof import("posthog-js").default>) | undefined;
 
-function loadPostHog() {
-    posthogModulePromise ??= import("posthog-js");
-    return posthogModulePromise;
-}
-
-let posthogInitPromise: Promise<typeof import("posthog-js").default> | null = null;
-
-// idle 콜백(instrumentation-client.ts)과 trackDongleEvent가 같은 Promise를 공유해서
-// init 완료 전에 capture가 먼저 나가 이벤트가 유실되는 걸 막는다. 토큰이 없으면
-// posthog.init()만 건너뛰고 모듈은 그대로 반환한다(capture 자체는 항상 시도됨).
 export function initPostHog() {
-    posthogInitPromise ??= loadPostHog().then(({ default: posthog }) => {
-        const posthogToken = process.env.NEXT_PUBLIC_POSTHOG_TOKEN;
+    const token = process.env.NEXT_PUBLIC_POSTHOG_TOKEN;
+    if (typeof window === "undefined" || !token || process.env.NEXT_PUBLIC_POSTHOG_ENABLED !== "1") {
+        return Promise.resolve(undefined);
+    }
 
-        if (posthogToken) {
-            posthog.init(posthogToken, getPostHogInitOptions());
-        }
-
-        return posthog;
+    startPostHog ??= createRetryableInitializer(async () => {
+        const { default: posthog } = await import("posthog-js");
+        // 이름 있는 인스턴스는 SDK 초기화가 성공한 경우에만 SDK에 등록된다.
+        const analytics = posthog.init(token, getPostHogInitOptions(), "dongle-client");
+        analytics.set_config({ capture_pageleave: true });
+        return analytics;
     });
 
-    return posthogInitPromise;
+    return startPostHog();
 }
+
+export const trackPageview = createPageviewTracker(initPostHog);
 
 export async function trackDongleEvent<EventName extends DongleAnalyticsEventName>(
     eventName: EventName,
     properties: DongleAnalyticsProperties[EventName]
 ) {
-    if (typeof window === "undefined") {
-        return;
+    try {
+        const posthog = await initPostHog();
+        posthog?.capture(eventName, sanitizeDongleAnalyticsProperties(eventName, properties));
+    } catch (error) {
+        console.error("PostHog 이벤트 전송 실패", error);
     }
-
-    const posthog = await initPostHog();
-    posthog.capture(eventName, sanitizeDongleAnalyticsProperties(eventName, properties));
 }

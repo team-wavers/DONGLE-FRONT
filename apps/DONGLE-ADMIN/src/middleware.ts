@@ -21,6 +21,15 @@ function tryRefreshOrRedirect(request: NextRequest, refreshToken: string | undef
 }
 
 export async function middleware(request: NextRequest) {
+    const pathname = request.nextUrl.pathname;
+    if (pathname === "/ingest" || pathname.startsWith("/ingest/")) {
+        const headers = new Headers(request.headers);
+        headers.delete("cookie");
+        headers.delete("authorization");
+        headers.delete("referer");
+        return NextResponse.next({ request: { headers } });
+    }
+
     const isPublic = PUBLIC_ROUTES.some((route) => request.nextUrl.pathname.startsWith(route));
     const isAdminRoute = ADMIN_ROUTES.some((route) => request.nextUrl.pathname.startsWith(route));
 
@@ -81,5 +90,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ["/((?!api|_next/static|_next/image|mockServiceWorker.js|.*.png$|.*.svg$).*)"],
+    matcher: ["/ingest/:path*", "/((?!api|_next/static|_next/image|mockServiceWorker.js|.*.png$|.*.svg$).*)"],
 };
